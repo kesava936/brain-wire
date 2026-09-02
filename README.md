@@ -211,7 +211,7 @@ OPENROUTER_API_KEY=your_openrouter_api_key_here
 
 *(Note: Supports both keys simultaneously with automatic failover. If no key is configured or quota is exhausted, LifeSaver seamlessly activates its local Heuristic NLP fallback engine.)*
 
-### 3. Run Pipeline & Backend Server
+### 3. Run Pipeline & Backend Server Locally
 
 ```bash
 uvicorn app.main:app --reload
@@ -219,8 +219,8 @@ uvicorn app.main:app --reload
 
 ### 4. Access Web Interface
 
-Open your browser and navigate to:
-👉 **[http://localhost:8000](http://localhost:8000)**
+- **Local Development**: Open your browser and navigate to 👉 **[http://localhost:8000](http://localhost:8000)**
+- **Cloud / Vercel Production Deployment**: When deployed to Vercel (using the included [`vercel.json`](file:///Users/kesavasasank/last-minute-lifesaver/vercel.json) configuration), access your live public URL (e.g., `https://your-app.vercel.app`).
 
 ### 5. Running Test Suites
 

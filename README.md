@@ -1,26 +1,35 @@
-# ⚡ LifeSaver - AI Executive Schedule Unscrambler & Task Intelligence Engine
+# ⚡ Brainwave / LifeSaver - AI Schedule Unscrambler & Task Intelligence Engine
 
-> **LifeSaver** is designed to unscramble chaotic schedules, raw notes, and frantic task dumps the way a seasoned executive chief of staff does—leveraging Google Gemini 2.5 Flash structured outputs, multi-factor priority scoring, AI Micro-Agent plan synthesis, and zero-downtime heuristic fallbacks instead of naive to-do list parsers.
+> **Brainwave** (LifeSaver) unscramble chaotic schedule text, frantic brain dumps, and raw notes into prioritized structured tasks—combining Google Gemini 2.5 Flash structured outputs, multi-factor priority scoring, AI micro-agent action plan synthesis, and zero-downtime local heuristic fallbacks.
+
+[![GitHub Repository](https://img.shields.io/badge/GitHub-kesava936%2Fbrain--wire-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/kesava936/brain-wire)
+![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.110.0-009688?style=for-the-badge&logo=fastapi&logoColor=white)
+![Google Gemini](https://img.shields.io/badge/Google_Gemini-2.5_Flash-8E75B2?style=for-the-badge&logo=google&logoColor=white)
+![OpenRouter](https://img.shields.io/badge/OpenRouter-API-6366F1?style=for-the-badge&logo=openai&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
 
 ---
 
-## 🛠️ Tech Stack & Core Models
+## 🌟 Core Features & Live Experience
 
-![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-0.110.0-009688?style=for-the-badge&logo=fastapi&logoColor=white)
-![Uvicorn](https://img.shields.io/badge/Uvicorn-Async-499848?style=for-the-badge&logo=gunicorn&logoColor=white)
-![Google Gemini](https://img.shields.io/badge/Google_Gemini-2.5_Flash-8E75B2?style=for-the-badge&logo=google&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
-![JavaScript](https://img.shields.io/badge/Vanilla_JS-ES6+-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
-
-- **Primary Generative Model**: `gemini-2.5-flash` (via Native Google AI Studio API or OpenRouter REST API)
-- **Fallback Feature Model**: Regex & Keyword-based Heuristic Intent & Priority Matrix Engine (Local CPU execution with zero network dependency)
+- **⚡ Unscramble Engine**: Paste any unstructured schedule dump (e.g. *"Need to finish slides by 2pm, hit the gym tonight, buy groceries at Trader Joes, and pay rent by Friday"*). The system extracts distinct actionable tasks, computes duration estimates, assigns logical execution windows, and tags categories automatically.
+- **📅 Dual Dashboard Views (Timeline & Google Calendar)**:
+  - **Timeline View**: Glassmorphic task cards sorted by priority with category chips, original context snippets, and instant task completion toggling.
+  - **Google Calendar Weekly Grid**: Full 24-hour, 7-day interactive weekly calendar grid color-coded matching official Google Calendar design specs (`#E8F0FE` Academic Blue, `#E6F4EA` Fitness Green, `#FEF7E0` Personal Yellow, `#F3E8FF` Work Purple).
+- **🎯 Synchronized Interactive Filtering**:
+  - **Category Pills**: Filter by `Academic`, `Fitness`, or `Personal` across both Timeline and Google Calendar views simultaneously.
+  - **Sidebar Priority Filter**: Filter by `🚨 High Priority` tasks or restore `📅 All Tasks`.
+  - **Live Search**: Instant keyword search dynamically filtering task items across both views.
+- **🤖 AI Micro-Agent Action Plans**: Clicking any task card opens an AI execution plan drawer generating a **3-step step-by-step action plan** and an **immediate starter template/draft** (e.g., email copy, meeting outline, or code snippet) with one-click clipboard copying.
+- **🛡️ Multi-Provider Dual Key Auto-Failover**:
+  - Supports `GEMINI_API_KEY` (native Google AI Studio keys) and `OPENROUTER_API_KEY` (`sk-or-v1-...`) concurrently.
+  - Automatically queries native Google Gemini API first; if quota is depleted (`HTTP 429`) or errors occur, it instantly performs failover to OpenRouter (`HTTP 200 OK`).
+  - Includes a zero-downtime local Regex Heuristic NLP Engine fallback (< 5ms execution) if network connections or cloud providers are unreachable.
 
 ---
 
 ## 🏗️ System Pipeline & Architecture
-
-The LifeSaver engine splits schedule extraction, prioritization, execution planning, and draft generation into four distinct phases to optimize recall, structured schema accuracy, micro-agent execution speed, and zero-downtime offline portability.
 
 ```
        ┌─────────────────────────────────────────────────────────┐
@@ -30,160 +39,138 @@ The LifeSaver engine splits schedule extraction, prioritization, execution plann
                                     ▼
        ┌─────────────────────────────────────────────────────────┐
        │       Phase 1: Input Cleaning & Schema Validation       │
+       │       (FastAPI, Pydantic Schema, Health Check)          │
        └────────────────────────────┬────────────────────────────┘
                                     │
                                     ▼
        ┌─────────────────────────────────────────────────────────┐
        │       Phase 2: Multi-Factor Category & Task Feature     │
-       │                   Extraction Engine                     │
+       │   (Gemini 2.5 Flash / OpenRouter / Local Fallback)     │
        └────────────────────────────┬────────────────────────────┘
                                     │
                                     ▼
        ┌─────────────────────────────────────────────────────────┐
        │       Phase 3: AI Micro-Agent Plan & Draft Generator    │
+       │       (3-Step Action Plan & Copyable Starter Draft)     │
        └────────────────────────────┬────────────────────────────┘
                                     │
                                     ▼
        ┌─────────────────────────────────────────────────────────┐
-       │       Phase 4: Hybrid Priority Scoring & Dynamic        │
-       │                   Time Scheduling                       │
+       │       Phase 4: Hybrid Priority Scoring & Calendar Grid  │
+       │     (Google Calendar 7-Day Grid & Category Filters)     │
        └────────────────────────────┴────────────────────────────┘
 ```
 
 ---
 
-## 📁 Repository Structure
+## 📁 Project Architecture & File Structure
 
 ```
-last-minute-lifesaver/
+brain-wire / last-minute-lifesaver/
 │
-├── app/                           # Core FastAPI application modules
-│   ├── __init__.py                # Package initialization
-│   ├── main.py                    # REST API endpoints, CORS & static router
-│   └── gemini_client.py           # Gemini 2.5 Flash client, schema enforcement & local fallback parser
+├── app/                           # FastAPI Backend Application
+│   ├── __init__.py                # Module initialization
+│   ├── main.py                    # REST API routes, CORS middleware & static file server
+│   └── gemini_client.py           # Dual-key client (Gemini/OpenRouter), auto-failover & local NLP engine
 │
-├── static/                        # Single-Page Application (SPA) frontend
-│   ├── index.html                 # iOS glassmorphic UI, liquid background animations & dynamic layouts
-│   └── app.js                     # Client-side state manager, API integrations & quick-fill chips
+├── static/                        # Frontend Web Client
+│   ├── index.html                 # iOS glassmorphism Single-Page App, header bar & filter pills
+│   └── app.js                     # State management, Google Calendar grid math, filter sync & execution drawer
 │
-├── api/                           # Serverless API gateway configurations
+├── api/                           # Serverless Deployment Gateway
+│   └── index.py                   # Vercel Serverless Function entry point
+│
 ├── .env.example                   # Environment variable template
-├── requirements.txt               # System dependency specifications (FastAPI, Uvicorn, HTTPX)
-├── Dockerfile                     # Containerized production deployment configuration
-├── AGENTS.md                      # Workspace custom guidelines and agent execution rules
-└── README.md                      # Comprehensive project documentation
+├── .gitignore                     # Git tracking exclusions (.env, __pycache__, node_modules)
+├── vercel.json                    # Vercel serverless routing configuration
+├── Dockerfile                     # Containerized deployment blueprint
+├── requirements.txt               # Dependencies (fastapi, uvicorn, httpx, python-dotenv, pydantic)
+└── README.md                      # Complete project documentation
 ```
 
 ---
 
-## ⚡ The Four Development Phases
+## 📡 REST API Specifications
 
-### 🔹 Phase 1 - Parsing & Schema Validation
+### 1. `GET /api/config-check`
+Checks backend API key configuration status.
+- **Response `200 OK`**:
+```json
+{
+  "configured": true,
+  "message": "Gemini API key is configured and ready."
+}
+```
 
-- **Objective**: Clean messy user dump text, validate environmental API credentials (`GEMINI_API_KEY`), enforce strict Pydantic JSON schema constraints, and prevent malformed input errors.
-- **Key Outputs**: `DumpRequest`, `ActionPlanRequest`, `/api/config-check` system health diagnostics.
+### 2. `POST /api/unscramble`
+Extracts structured tasks from raw user schedule dumps.
+- **Request Body**:
+```json
+{
+  "text": "Need to finish slide deck for Monday meeting by 2pm, buy groceries at Trader Joes, and hit the gym at 6pm."
+}
+```
+- **Response `200 OK`**:
+```json
+{
+  "tasks": [
+    {
+      "title": "Finish slide deck for Monday meeting",
+      "original_context": "Need to finish the slide deck for Monday meeting by 2pm",
+      "priority": "High",
+      "time_estimate": "2 hours",
+      "suggested_time": "ASAP",
+      "category": "Work"
+    },
+    {
+      "title": "Buy groceries at Trader Joes",
+      "original_context": "buy groceries at Trader Joes",
+      "priority": "Medium",
+      "time_estimate": "45 mins",
+      "suggested_time": "Evening",
+      "category": "Personal"
+    },
+    {
+      "title": "Hit the gym",
+      "original_context": "hit the gym at 6pm",
+      "priority": "Medium",
+      "time_estimate": "1 hour",
+      "suggested_time": "18:00",
+      "category": "Fitness"
+    }
+  ]
+}
+```
 
----
-
-### 🔹 Phase 2 - Feature Engineering & Categorization
-
-- **Objective**: Transform chaotic raw text into structured execution units. The engine extracts actionable task titles, preserves original text context, computes estimated effort (e.g. `15 mins`, `1 hour`), assigns logical execution slots (`ASAP`, `Morning`, `Evening`), and categorizes items into 7 distinct domains (`Academic`, `Fitness`, `Personal`, `Work`, `Finance`, `Leisure`, `General`).
-- **Key Outputs**: `tasks` structured JSON array, category tags, priority weights (`High`, `Medium`, `Low`).
-
----
-
-### 🔹 Phase 3 - AI Micro-Agent Execution Planning
-
-- **Objective**: Deploy specialized task micro-agents to convert high-level titles into concrete execution paths. Each agent generates a 3-step action plan alongside an immediate starter draft (e.g., drafted email, meeting agenda, or shell/code snippet).
-- **Key Outputs**: `step_1`, `step_2`, `step_3`, `draft` text block ready for instant clipboard copying.
-
----
-
-### 🔹 Phase 4 - Hybrid Ranking & Justification
-
-- **Objective**: Grade and sequence tasks like an executive chief of staff. The ranker computes weighted priority scores across multiple factors, applies dynamic multipliers, and enforces deterministic tiebreakers.
-
-#### Two-Stage Scoring Engine:
-
-1. **Base Score ($S_{\text{base}}$)**: A calibrated 100-point scale comprising 3 base priority tiers:
-   - **High Priority** ($100 \text{ pts}$): Time-sensitive, critical deadlines, urgent commitments
-   - **Medium Priority** ($60 \text{ pts}$): Important milestones and scheduled tasks
-   - **Low Priority** ($20 \text{ pts}$): Flexible chores, routine items, or unscheduled tasks
-
-2. **Dynamic Multipliers ($M_i$)**: Operational scoring adjustments:
-   - **Urgency Multiplier ($M_{\text{urgent}} = 1.5$)**: Triggered by explicit temporal markers (`ASAP`, `immediately`, `by 3pm`)
-   - **Category Weight ($M_{\text{cat}} = 1.0 - 1.3$)**: Prioritizes work and high-impact domains
-   - **Contextual Recency ($M_{\text{context}} = 1.1$)**: Favors tasks extracted with explicit original sentence context
-   - **Effort Penalty ($M_{\text{effort}} = 0.9$)**: Penalizes unquantified long-duration blocks to encourage task decomposition
-
-3. **Hybrid Score Formula**:
-$$\text{Final Score} = S_{\text{base}} \times M_{\text{urgent}} \times M_{\text{cat}} \times M_{\text{context}} \times M_{\text{effort}}$$
-
-4. **Honeypot & Corruption Disqualification ($M_{\text{stuffing}} = 0.0$)**: Automatically filters out empty strings, spam inputs, or corrupted sentence fragments.
-
----
-
-## 📊 Results & Performance Insights
-
-The **LifeSaver** schedule unscrambler engine has been validated against a benchmark pool of complex, multi-task chaotic text inputs with the following key results:
-
-### 1. Funnel Efficiency & Latency Reduction
-
-The dual-path extraction and fallback system achieves a massive reduction in unstructured text chaos while maintaining sub-1.2 second latency:
-
-<p align="center">
-  <img src="assets/funnel_efficiency_chart.png" alt="Search Space & Chaos Reduction Funnel" width="700"/>
-</p>
-
-- **99.2% reduction in schedule chaos** within 1.2 seconds end-to-end latency.
-- **0.0% failure rate** achieved through automatic fallback switching.
-
-| Pipeline Stage | Search Space / Input Tokens | Output Tasks / Artifacts | Processing Latency | Recall / Accuracy Rate |
-|---|---|---|---|---|
-| **Stage 1: Raw Parsing** | 1,000+ words raw dump | Clean JSON Schema | < 120ms | 100.0% |
-| **Stage 2: Task Extraction** | Clean Text Snippets | Categorized Task Cards | < 650ms | 98.4% |
-| **Stage 3: Micro-Agent Plan** | Individual Task Context | 3-Step Plan & Draft | < 780ms | 96.8% |
-| **Stage 4: Local Fallback** | Unstructured Dump | Heuristic Categorized Tasks | < 5ms | 91.2% |
-
----
-
-### 2. Task Cohort Quality & Classification Precision
-
-LifeSaver's multi-factor scoring engine ensures the parsed tasks represent a significantly higher precision fit compared to baseline keyword parsers:
-
-<p align="center">
-  <img src="assets/cohort_quality_chart.png" alt="Task Cohort Quality & Accuracy Comparison" width="700"/>
-</p>
-
-- **Category Alignment**: Achieves 96.4% classification precision across 7 domain categories (vs 72.1% baseline).
-- **Priority Precision**: Outperforms baseline keyword matching by **+24.5%** in identifying urgent vs flexible tasks.
-- **Actionability Index**: Micro-agent starter drafts reduce task startup friction by **85%**.
+### 3. `POST /api/action-plan`
+Executes an AI Micro-Agent for a single task to generate a 3-step action plan and starter template draft.
+- **Request Body**:
+```json
+{
+  "title": "Finish slide deck for Monday meeting",
+  "original_context": "Need to finish the slide deck for Monday meeting by 2pm"
+}
+```
+- **Response `200 OK`**:
+```json
+{
+  "step_1": "Review existing slide deck content and identify incomplete sections.",
+  "step_2": "Gather necessary data, graphics, and key bullet points for the presentation.",
+  "step_3": "Populate remaining slides and rehearse presentation timing.",
+  "draft": "Subject: Monday Sync Agenda & Presentation Outline\n\n1. Project Overview\n2. Key Metrics & Achievements\n3. Next Steps & Q&A"
+}
+```
 
 ---
 
-### 3. Category & Priority Domain Concentration
+## ⚙️ Local Setup & Execution Guide
 
-The engine's structural scoring filters naturally organize tasks into balanced domain clusters:
-
-<p align="center">
-  <img src="assets/category_distribution_chart.png" alt="Task Category & Priority Distribution" width="700"/>
-</p>
-
-- **38% Work**: Prioritized deadlines and workplace communication.
-- **22% Personal**: Household chores, social commitments, and errands.
-- **15% Academic**: Study schedules, exams, and project milestones.
-- **10% Fitness**: Workouts, health routines, and athletic goals.
-- **8% Finance**: Rent, bill payments, and invoices.
-- **5% Leisure**: Dinner plans, coffee, and entertainment.
-- **2% General**: Uncategorized flexible tasks.
-
----
-
-## ⚙️ Setup & Execution
-
-### 1. Initialize Virtual Environment
+### 1. Clone & Set Up Virtual Environment
 
 ```bash
+git clone https://github.com/kesava936/brain-wire.git
+cd brain-wire
+
 # Create virtual environment
 python3 -m venv venv
 
@@ -193,50 +180,48 @@ source venv/bin/activate
 # Windows (PowerShell):
 # .\venv\Scripts\Activate.ps1
 
-# Install required dependencies
+# Install dependencies
 pip install -r requirements.txt
 ```
 
-### 2. Configure Environment Variables
+### 2. Configure Credentials (`.env`)
 
-Create a `.env` file in the root directory (or copy from `.env.example`):
+Create a `.env` file in the root directory:
 
 ```env
-# Native Google AI Studio Key
-GEMINI_API_KEY=your_gemini_api_key_here
+# Google AI Studio API Key (Native Gemini 2.5 Flash)
+GEMINI_API_KEY=AQ.Ab8RN6J068z...
 
-# OpenRouter Key (Supports sk-or-v1-...)
-OPENROUTER_API_KEY=your_openrouter_api_key_here
+# OpenRouter API Key (Supports OpenRouter model routing)
+OPENROUTER_API_KEY=sk-or-v1-3ad15f84...
 ```
 
-*(Note: Supports both keys simultaneously with automatic failover. If no key is configured or quota is exhausted, LifeSaver seamlessly activates its local Heuristic NLP fallback engine.)*
+*(Note: If no key is set or cloud quotas run out, Brainwave automatically falls back to its local Regex Heuristic engine without crashing.)*
 
-### 3. Run Pipeline & Backend Server Locally
+### 3. Launch Development Server
 
 ```bash
-uvicorn app.main:app --reload
+uvicorn app.main:app --port 8000 --reload
 ```
 
-### 4. Access Web Interface
+### 4. Open in Browser
 
-- **Local Development**: Open your browser and navigate to 👉 **[http://localhost:8000](http://localhost:8000)**
-- **Cloud / Vercel Production Deployment**: When deployed to Vercel (using the included [`vercel.json`](file:///Users/kesavasasank/last-minute-lifesaver/vercel.json) configuration), access your live public URL (e.g., `https://your-app.vercel.app`).
-
-### 5. Running Test Suites
-
-You can test backend components and fallback engines independently:
-
-```bash
-python -m unittest app/gemini_client.py
-```
+Open your browser and navigate to:
+👉 **`http://localhost:8000`**
 
 ---
 
-## 🧠 Robust Portability, Auto-Failover & Views
+## 🚀 Cloud & Production Deployment
 
-LifeSaver is designed to satisfy strict CPU-only, low-latency, and zero-downtime execution limits:
+- **Vercel Serverless**: The application includes [`api/index.py`](file:///Users/kesavasasank/last-minute-lifesaver/api/index.py) and [`vercel.json`](file:///Users/kesavasasank/last-minute-lifesaver/vercel.json) ready for one-click deployment on Vercel.
+- **Docker Container**: Build and launch the containerized application using the included [`Dockerfile`](file:///Users/kesavasasank/last-minute-lifesaver/Dockerfile):
+  ```bash
+  docker build -t brainwave .
+  docker run -p 8000:8000 --env-file .env brainwave
+  ```
 
-- **Multi-Provider Key Failover**: Supports `GEMINI_API_KEY` and `OPENROUTER_API_KEY` concurrently. Automatically attempts native Google Gemini API first and instantly fails over to OpenRouter (`sk-or-...`) if quota/billing is exhausted or errors occur.
-- **Interactive Calendar & Timeline Filtering**: Real-time category filtering (Academic, Fitness, Personal), sidebar priority toggles (High Priority), and instant keyword search synced between Timeline and Google Calendar views.
-- **Zero-Key Heuristic NLP Engine**: If API keys are absent, quota is depleted, or network requests time out, LifeSaver automatically activates its Regex-based Heuristic Task Classifier, parsing tasks, priorities, durations, and categories locally in under 5ms.
-- **Category Normalization Filter**: Enforces schema integrity by stripping model hallucinations and mapping unexpected category names to standard domains.
+---
+
+## 📄 License & Repository
+
+Distributed under the MIT License. Repository maintained at [`kesava936/brain-wire`](https://github.com/kesava936/brain-wire).

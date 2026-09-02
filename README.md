@@ -223,6 +223,10 @@ Open your browser and navigate to: 👉 **`http://localhost:8000`**
 ## 🚀 Production Cloud Deployment
 
 - **Vercel Serverless**: Configured for zero-config Vercel deployment via [`vercel.json`](file:///Users/kesavasasank/last-minute-lifesaver/vercel.json) and [`api/index.py`](file:///Users/kesavasasank/last-minute-lifesaver/api/index.py). Live demo active at **[https://brain-wire.vercel.app](https://brain-wire.vercel.app)**.
+- **Activating Cloud AI Features on Vercel**:
+  1. Go to your **Vercel Dashboard** -> Project **Settings** -> **Environment Variables**.
+  2. Add `GEMINI_API_KEY` (or `OPENROUTER_API_KEY`).
+  3. Click **Save** and redeploy. System status on the live site will switch to **Gemini 2.5 Active**.
 - **Docker Container**: Build and run using the included [`Dockerfile`](file:///Users/kesavasasank/last-minute-lifesaver/Dockerfile):
   ```bash
   docker build -t brainwave .

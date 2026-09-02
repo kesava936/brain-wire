@@ -48,7 +48,7 @@ def config_check():
     configured = client.is_configured()
     return {
         "configured": configured,
-        "message": "Gemini API key is configured and ready." if configured else "Missing GEMINI_API_KEY environment variable. Please set it in your .env file."
+        "message": "Gemini API key is configured and ready." if configured else "Running in local Heuristic NLP fallback mode. Set GEMINI_API_KEY in Vercel for Gemini 2.5 Flash."
     }
 
 @app.post("/api/unscramble")
@@ -56,12 +56,6 @@ async def unscramble(payload: DumpRequest):
     """
     Unscrambles a messy schedule text and returns a list of prioritized, structured tasks.
     """
-    if not client.is_configured():
-        raise HTTPException(
-            status_code=503,
-            detail="GEMINI_API_KEY is not set. Please create a .env file with GEMINI_API_KEY=your_key and restart the server."
-        )
-
     if not payload.text.strip():
         raise HTTPException(status_code=400, detail="Dump text cannot be empty.")
 
@@ -76,12 +70,6 @@ async def action_plan(payload: ActionPlanRequest):
     """
     Executes a Micro-Agent for a single task to generate a 3-step action plan and a starter draft.
     """
-    if not client.is_configured():
-        raise HTTPException(
-            status_code=503,
-            detail="GEMINI_API_KEY is not set. Please create a .env file with GEMINI_API_KEY=your_key and restart the server."
-        )
-
     if not payload.title.strip():
         raise HTTPException(status_code=400, detail="Task title cannot be empty.")
 

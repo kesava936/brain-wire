@@ -449,9 +449,9 @@ function dismissToast(taskId) {
     }
 }
 
-// Check configuration status on start
-async function checkConfig() {
-    const apiStatusEl = document.getElementById("api-status");
+// Check configuration
+async function checkApiConfig() {
+    const apiStatusEl = document.getElementById('api-status');
     if (!apiStatusEl) return;
     
     try {
@@ -459,16 +459,18 @@ async function checkConfig() {
         const data = await response.json();
         
         if (data.configured) {
+            const providerName = data.provider === 'openrouter' ? 'Gemini 2.5 (OpenRouter)' : 'Gemini 2.5 (Native)';
             apiStatusEl.className = "flex items-center gap-2 text-xs font-medium text-green-600 bg-green-50 px-3 py-2 rounded-lg";
-            apiStatusEl.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-green-500 animate-pulse"></span> Gemini 2.5 Active`;
+            apiStatusEl.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-green-500 animate-pulse"></span> ${providerName} Active`;
+            apiStatusEl.title = `Active AI Provider: ${data.mode || 'Cloud AI'}`;
         } else {
             apiStatusEl.className = "flex items-center gap-2 text-xs font-medium text-blue-600 bg-blue-50 px-3 py-2 rounded-lg";
             apiStatusEl.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-blue-500 animate-pulse"></span> Local Engine Active`;
-            apiStatusEl.title = "Running on zero-downtime local NLP parser. Add GEMINI_API_KEY in Vercel to activate Gemini 2.5 Flash.";
+            apiStatusEl.title = "Running on zero-downtime local NLP parser. Add GEMINI_API_KEY or OPENROUTER_API_KEY in Vercel settings to activate Cloud AI.";
         }
     } catch (e) {
         console.error("Config check error:", e);
-        apiStatusEl.className = "flex items-center gap-2 text-xs font-medium text-red-655 bg-red-55 px-3 py-2 rounded-lg";
+        apiStatusEl.className = "flex items-center gap-2 text-xs font-medium text-red-600 bg-red-50 px-3 py-2 rounded-lg";
         apiStatusEl.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-red-500"></span> Server Offline`;
     }
 }

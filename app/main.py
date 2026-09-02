@@ -43,13 +43,9 @@ class ActionPlanRequest(BaseModel):
 @app.get("/api/config-check")
 def config_check():
     """
-    Checks if the backend has been configured with a Gemini API key.
+    Checks if the backend has been configured with an API key and reports active provider status.
     """
-    configured = client.is_configured()
-    return {
-        "configured": configured,
-        "message": "Gemini API key is configured and ready." if configured else "Running in local Heuristic NLP fallback mode. Set GEMINI_API_KEY in Vercel for Gemini 2.5 Flash."
-    }
+    return client.get_status()
 
 @app.post("/api/unscramble")
 async def unscramble(payload: DumpRequest):

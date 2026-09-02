@@ -21,6 +21,28 @@ class GeminiClient:
     def is_configured(self) -> bool:
         return bool(self.gemini_api_key or self.openrouter_api_key)
 
+    def get_status(self) -> Dict[str, Any]:
+        gemini_keys, openrouter_keys = self._get_key_candidates()
+        if gemini_keys:
+            provider = "native"
+            mode = "Google Gemini 2.5 (Native)"
+            configured = True
+        elif openrouter_keys:
+            provider = "openrouter"
+            mode = "Gemini 2.5 (OpenRouter)"
+            configured = True
+        else:
+            provider = "local"
+            mode = "Local Heuristic Engine"
+            configured = False
+
+        return {
+            "configured": configured,
+            "provider": provider,
+            "mode": mode,
+            "message": f"Running via {mode}." if configured else "Running in local Heuristic NLP fallback mode."
+        }
+
     async def _make_request(self, payload: Dict[str, Any], api_key: Optional[str] = None) -> Dict[str, Any]:
         key_to_use = api_key or self.gemini_api_key or self.api_key
         if not key_to_use:

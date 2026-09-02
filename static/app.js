@@ -462,8 +462,9 @@ async function checkConfig() {
             apiStatusEl.className = "flex items-center gap-2 text-xs font-medium text-green-600 bg-green-50 px-3 py-2 rounded-lg";
             apiStatusEl.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-green-500 animate-pulse"></span> Gemini 2.5 Active`;
         } else {
-            apiStatusEl.className = "flex items-center gap-2 text-xs font-medium text-amber-600 bg-amber-50 px-3 py-2 rounded-lg";
-            apiStatusEl.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span> API Key Missing (.env)`;
+            apiStatusEl.className = "flex items-center gap-2 text-xs font-medium text-blue-600 bg-blue-50 px-3 py-2 rounded-lg";
+            apiStatusEl.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-blue-500 animate-pulse"></span> Local Engine Active`;
+            apiStatusEl.title = "Running on zero-downtime local NLP parser. Add GEMINI_API_KEY in Vercel to activate Gemini 2.5 Flash.";
         }
     } catch (e) {
         console.error("Config check error:", e);

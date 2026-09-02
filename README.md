@@ -202,10 +202,14 @@ pip install -r requirements.txt
 Create a `.env` file in the root directory (or copy from `.env.example`):
 
 ```env
-GEMINI_API_KEY=your_actual_gemini_api_key_here
+# Native Google AI Studio Key
+GEMINI_API_KEY=your_gemini_api_key_here
+
+# OpenRouter Key (Supports sk-or-v1-...)
+OPENROUTER_API_KEY=your_openrouter_api_key_here
 ```
 
-*(Note: If no key is configured, LifeSaver seamlessly activates its local Heuristic NLP fallback engine.)*
+*(Note: Supports both keys simultaneously with automatic failover. If no key is configured or quota is exhausted, LifeSaver seamlessly activates its local Heuristic NLP fallback engine.)*
 
 ### 3. Run Pipeline & Backend Server
 
@@ -228,10 +232,11 @@ python -m unittest app/gemini_client.py
 
 ---
 
-## 🧠 Robust Portability & Fallbacks
+## 🧠 Robust Portability, Auto-Failover & Views
 
 LifeSaver is designed to satisfy strict CPU-only, low-latency, and zero-downtime execution limits:
 
-- **API Multi-Provider Fallback**: Instantly detects OpenRouter API key format (`sk-or-...`) vs native Google AI Studio keys and formats payloads accordingly.
-- **Zero-Key Heuristic NLP Engine**: If `GEMINI_API_KEY` is absent or network requests time out, LifeSaver automatically activates its Regex-based Heuristic Task Classifier, parsing tasks, priorities, durations, and categories locally in under 5ms.
+- **Multi-Provider Key Failover**: Supports `GEMINI_API_KEY` and `OPENROUTER_API_KEY` concurrently. Automatically attempts native Google Gemini API first and instantly fails over to OpenRouter (`sk-or-...`) if quota/billing is exhausted or errors occur.
+- **Interactive Calendar & Timeline Filtering**: Real-time category filtering (Academic, Fitness, Personal), sidebar priority toggles (High Priority), and instant keyword search synced between Timeline and Google Calendar views.
+- **Zero-Key Heuristic NLP Engine**: If API keys are absent, quota is depleted, or network requests time out, LifeSaver automatically activates its Regex-based Heuristic Task Classifier, parsing tasks, priorities, durations, and categories locally in under 5ms.
 - **Category Normalization Filter**: Enforces schema integrity by stripping model hallucinations and mapping unexpected category names to standard domains.

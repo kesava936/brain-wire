@@ -601,12 +601,12 @@ function renderTasks() {
     let filteredTasks = activeFilter 
         ? currentTasks.filter(t => {
             const cat = (t.category || "General").trim().replace(/[^a-zA-Z0-9\s-]/g, '').trim().toLowerCase();
-            return cat === activeFilter.toLowerCase();
+            return cat === activeFilter.toLowerCase() || cat.startsWith(activeFilter.toLowerCase());
           })
         : currentTasks;
 
     if (activeViewFilter === 'high') {
-        filteredTasks = filteredTasks.filter(t => t.priority === 'High');
+        filteredTasks = filteredTasks.filter(t => (t.priority || '').toLowerCase() === 'high');
     }
 
     if (searchQuery) {
@@ -952,7 +952,25 @@ function renderCalendarView() {
     }
     
     // 6. Map and Render Events absolutely in columns
-    currentTasks.forEach(task => {
+    let filteredTasks = activeFilter 
+        ? currentTasks.filter(t => {
+            const cat = (t.category || "General").trim().replace(/[^a-zA-Z0-9\s-]/g, '').trim().toLowerCase();
+            return cat === activeFilter.toLowerCase() || cat.startsWith(activeFilter.toLowerCase());
+          })
+        : currentTasks;
+
+    if (activeViewFilter === 'high') {
+        filteredTasks = filteredTasks.filter(t => (t.priority || '').toLowerCase() === 'high');
+    }
+
+    if (searchQuery) {
+        filteredTasks = filteredTasks.filter(t => 
+            (t.title || '').toLowerCase().includes(searchQuery) ||
+            (t.original_context || '').toLowerCase().includes(searchQuery)
+        );
+    }
+
+    filteredTasks.forEach(task => {
         const targetDate = getTaskTargetDate(task);
         const colIndex = weekDays.findIndex(d => d.getTime() === targetDate.getTime());
         

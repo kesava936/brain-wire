@@ -3,6 +3,9 @@ import json
 import logging
 import httpx
 from typing import List, Dict, Any, Optional
+from dotenv import load_dotenv
+
+load_dotenv()
 
 logger = logging.getLogger(__name__)
 
@@ -10,16 +13,21 @@ GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini
 
 class GeminiClient:
     def __init__(self):
-        self.api_key = os.environ.get("GEMINI_API_KEY")
+        load_dotenv()
+        self.gemini_api_key = os.environ.get("GEMINI_API_KEY")
+        self.openrouter_api_key = os.environ.get("OPENROUTER_API_KEY")
+        self.api_key = self.gemini_api_key or self.openrouter_api_key
 
     def is_configured(self) -> bool:
-        return bool(self.api_key)
+        return bool(self.gemini_api_key or self.openrouter_api_key)
 
-    async def _make_request(self, payload: Dict[str, Any]) -> Dict[str, Any]:
-        if not self.api_key:
+    async def _make_request(self, payload: Dict[str, Any], api_key: Optional[str] = None) -> Dict[str, Any]:
+        key_to_use = api_key or self.gemini_api_key or self.api_key
+        if not key_to_use:
             raise ValueError("GEMINI_API_KEY environment variable is not configured.")
 
-        url = f"{GEMINI_API_URL}?key={self.api_key}"
+        url = f"{GEMINI_API_URL}?key={key_to_use}"
+        logger.info("Actively calling native Google Gemini API...")
         async with httpx.AsyncClient(timeout=30.0) as client:
             try:
                 response = await client.post(url, json=payload)
@@ -30,27 +38,34 @@ class GeminiClient:
                         err_msg = err_json.get("error", {}).get("message", response.text)
                     except Exception:
                         err_msg = response.text
-                    raise ValueError(f"Gemini API Error: {err_msg}")
+                    raise ValueError(f"Gemini API Error (Status {response.status_code}): {err_msg}")
+                logger.info("Successfully received 200 OK response from native Google Gemini API.")
                 return response.json()
             except httpx.RequestError as e:
                 logger.error(f"HTTP request error: {str(e)}")
                 raise ValueError(f"Failed to communicate with Gemini API: {str(e)}")
 
-    async def _make_openrouter_request(self, messages: List[Dict[str, str]], response_format: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    async def _make_openrouter_request(self, messages: List[Dict[str, str]], response_format: Optional[Dict[str, Any]] = None, max_tokens: int = 2000, api_key: Optional[str] = None) -> Dict[str, Any]:
+        key_to_use = api_key or self.openrouter_api_key or self.api_key
+        if not key_to_use:
+            raise ValueError("OPENROUTER_API_KEY environment variable is not configured.")
+
         url = "https://openrouter.ai/api/v1/chat/completions"
         headers = {
-            "Authorization": f"Bearer {self.api_key}",
+            "Authorization": f"Bearer {key_to_use}",
             "HTTP-Referer": "http://localhost:8000",
             "X-Title": "Brainwave",
             "Content-Type": "application/json"
         }
         payload = {
             "model": "google/gemini-2.5-flash",
-            "messages": messages
+            "messages": messages,
+            "max_tokens": max_tokens
         }
         if response_format:
             payload["response_format"] = response_format
 
+        logger.info(f"Actively calling OpenRouter API (model: {payload['model']}, max_tokens: {max_tokens})...")
         async with httpx.AsyncClient(timeout=30.0) as client:
             try:
                 response = await client.post(url, headers=headers, json=payload)
@@ -62,24 +77,31 @@ class GeminiClient:
                     except Exception:
                         err_msg = response.text
                     raise ValueError(f"OpenRouter API Error: {err_msg}")
+                logger.info("Successfully received 200 OK response from OpenRouter API.")
                 return response.json()
             except httpx.RequestError as e:
                 logger.error(f"HTTP request error: {str(e)}")
                 raise ValueError(f"Failed to communicate with OpenRouter API: {str(e)}")
+
+    def _get_key_candidates(self):
+        gemini_keys = []
+        openrouter_keys = []
+        for key in [self.gemini_api_key, self.openrouter_api_key]:
+            if key and key.strip():
+                k = key.strip()
+                if k.startswith("sk-or-"):
+                    if k not in openrouter_keys:
+                        openrouter_keys.append(k)
+                else:
+                    if k not in gemini_keys:
+                        gemini_keys.append(k)
+        return gemini_keys, openrouter_keys
 
     async def extract_tasks(self, text: str) -> List[Dict[str, Any]]:
         """
         Extract tasks, priorities, time estimates, and suggested times from raw text.
         Supports native Gemini, OpenRouter, and a robust local fallback if both fail.
         """
-        # 1. Local fallback safety check if API key is missing
-        if not self.api_key:
-            logger.warning("API key missing. Invoking local fallback tasks parser.")
-            return self.generate_local_fallback_tasks(text)
-
-        # 2. Check if key is OpenRouter format
-        is_openrouter = self.api_key.startswith("sk-or-")
-
         system_instruction = (
             "You are a highly efficient assistant specializing in unscrambling chaotic schedules and brain dumps. "
             "Analyze the user's text and extract all distinct tasks, commitments, chores, or events. "
@@ -95,17 +117,12 @@ class GeminiClient:
             "6. category: Categorize the task into one of the main sections, e.g. 'Academic', 'Fitness', 'Personal', 'Work', 'Finance', 'Leisure', or 'General'."
         )
 
-        try:
-            if is_openrouter:
-                # Retrieve completions from OpenRouter
-                messages = [
-                    {"role": "system", "content": system_instruction + "\nYou MUST return only valid JSON matching the schema: {\"tasks\": [{\"title\": \"...\", \"original_context\": \"...\", \"priority\": \"High/Medium/Low\", \"time_estimate\": \"...\", \"suggested_time\": \"...\", \"category\": \"...\"}]}"},
-                    {"role": "user", "content": f"Extract tasks from this text:\n\n{text}"}
-                ]
-                result = await self._make_openrouter_request(messages, response_format={"type": "json_object"})
-                text_content = result["choices"][0]["message"]["content"]
-            else:
-                # Retrieve completions from native Google Gemini API
+        text_content = None
+        gemini_keys, openrouter_keys = self._get_key_candidates()
+
+        # 1. Try Native Google Gemini API key(s)
+        for g_key in gemini_keys:
+            try:
                 prompt = f"Extract tasks from this text:\n\n{text}"
                 payload = {
                     "contents": [{"parts": [{"text": prompt}]}],
@@ -138,14 +155,37 @@ class GeminiClient:
                         }
                     }
                 }
-                result = await self._make_request(payload)
+                result = await self._make_request(payload, api_key=g_key)
                 text_content = result["candidates"][0]["content"]["parts"][0]["text"]
+                if text_content:
+                    break
+            except Exception as e:
+                logger.warning(f"Native Gemini API key failed ({e}). Failover to next key provider...")
 
-            # Parse extracted JSON content
+        # 2. Try OpenRouter API key(s) if native failed or was not configured
+        if text_content is None:
+            for or_key in openrouter_keys:
+                try:
+                    messages = [
+                        {"role": "system", "content": system_instruction + "\nYou MUST return only valid JSON matching the schema: {\"tasks\": [{\"title\": \"...\", \"original_context\": \"...\", \"priority\": \"High/Medium/Low\", \"time_estimate\": \"...\", \"suggested_time\": \"...\", \"category\": \"...\"}]}"},
+                        {"role": "user", "content": f"Extract tasks from this text:\n\n{text}"}
+                    ]
+                    result = await self._make_openrouter_request(messages, response_format={"type": "json_object"}, api_key=or_key)
+                    text_content = result["choices"][0]["message"]["content"]
+                    if text_content:
+                        break
+                except Exception as e:
+                    logger.warning(f"OpenRouter API key failed ({e}). Failover to next key provider...")
+
+        # 3. Fallback to local parser if all cloud APIs failed
+        if text_content is None:
+            logger.warning("All AI API calls failed or unconfigured. Activating local heuristic parser fallback.")
+            return self.generate_local_fallback_tasks(text)
+
+        try:
             parsed_data = json.loads(text_content)
             tasks = parsed_data.get("tasks", [])
             
-            # Post-process and sanitize category names to remove any potential schema corruption
             allowed_categories = ["Academic", "Fitness", "Personal", "Work", "Finance", "Leisure", "General"]
             for task in tasks:
                 if "category" in task and isinstance(task["category"], str):
@@ -167,33 +207,24 @@ class GeminiClient:
             return tasks
 
         except Exception as e:
-            logger.error(f"API extraction failed: {e}. Activating local parser fallback.")
+            logger.error(f"Failed to parse AI output JSON: {e}. Activating local parser fallback.")
             return self.generate_local_fallback_tasks(text)
 
     async def generate_action_plan(self, title: str, original_context: str) -> Dict[str, Any]:
         """
         Generate a 3-step action plan and a draft template for a specific task.
         """
-        if not self.api_key:
-            return self.generate_local_fallback_action_plan(title)
-
-        is_openrouter = self.api_key.startswith("sk-or-")
-
         system_instruction = (
             "You are an AI Micro-Agent. Your goal is to take a task and its context and generate an immediate, "
             "highly actionable 3-step execution plan along with a draft, template, email body, list of key questions, or "
             "code snippet that the user can immediately use to start the task."
         )
 
-        try:
-            if is_openrouter:
-                messages = [
-                    {"role": "system", "content": system_instruction + "\nYou MUST return only valid JSON matching the schema: {\"step_1\": \"...\", \"step_2\": \"...\", \"step_3\": \"...\", \"draft\": \"...\"}"},
-                    {"role": "user", "content": f"Generate a 3-step action plan and starter template for:\nTask: {title}\nContext: {original_context}"}
-                ]
-                result = await self._make_openrouter_request(messages, response_format={"type": "json_object"})
-                text_content = result["choices"][0]["message"]["content"]
-            else:
+        text_content = None
+        gemini_keys, openrouter_keys = self._get_key_candidates()
+
+        for g_key in gemini_keys:
+            try:
                 prompt = (
                     f"Generate a 3-step action plan and immediate draft/starter template for this task:\n"
                     f"Task Title: {title}\n"
@@ -216,14 +247,33 @@ class GeminiClient:
                         }
                     }
                 }
-                result = await self._make_request(payload)
+                result = await self._make_request(payload, api_key=g_key)
                 text_content = result["candidates"][0]["content"]["parts"][0]["text"]
+                if text_content:
+                    break
+            except Exception as e:
+                logger.warning(f"Native Gemini API key action plan failed ({e}). Failover to next provider...")
 
-            parsed_data = json.loads(text_content)
-            return parsed_data
+        if text_content is None:
+            for or_key in openrouter_keys:
+                try:
+                    messages = [
+                        {"role": "system", "content": system_instruction + "\nYou MUST return only valid JSON matching the schema: {\"step_1\": \"...\", \"step_2\": \"...\", \"step_3\": \"...\", \"draft\": \"...\"}"},
+                        {"role": "user", "content": f"Generate a 3-step action plan and starter template for:\nTask: {title}\nContext: {original_context}"}
+                    ]
+                    result = await self._make_openrouter_request(messages, response_format={"type": "json_object"}, api_key=or_key)
+                    text_content = result["choices"][0]["message"]["content"]
+                    if text_content:
+                        break
+                except Exception as e:
+                    logger.warning(f"OpenRouter API key action plan failed ({e}). Failover to next provider...")
 
-        except Exception as e:
-            logger.error(f"API plan generation failed: {e}. Activating local plan fallback.")
+        if text_content is None:
+            return self.generate_local_fallback_action_plan(title)
+
+        try:
+            return json.loads(text_content)
+        except Exception:
             return self.generate_local_fallback_action_plan(title)
 
     def generate_local_fallback_tasks(self, text: str) -> List[Dict[str, Any]]:

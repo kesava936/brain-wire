@@ -5,6 +5,7 @@ let activeTab = 'timeline'; // 'timeline' or 'calendar'
 let currentWeekOffset = 0;
 let completedTasks = JSON.parse(localStorage.getItem('completedTasks') || '[]');
 let activeReminders = JSON.parse(localStorage.getItem('activeReminders') || '{}');
+let searchQuery = "";
 
 const SAMPLES = [
     "Need to finish my data structures assignment due tomorrow at 4 PM. My dad wants me to review an LIC life insurance policy by Friday. Going to the college gym tonight for leg day (gotta hit that 70kg goal). Also it's my friend's birthday today and I need a gift! Plus study for digital logic K-maps on Thursday.",
@@ -579,6 +580,14 @@ if (landingInput) {
     landingInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') executeUnscramble('landingInput'); });
 }
 
+const searchInput = document.getElementById('search-input');
+if (searchInput) {
+    searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value.trim().toLowerCase();
+        renderTasks();
+    });
+}
+
 function renderTasks() {
     if (activeTab === 'calendar') {
         renderCalendarView();
@@ -597,6 +606,13 @@ function renderTasks() {
 
     if (activeViewFilter === 'high') {
         filteredTasks = filteredTasks.filter(t => t.priority === 'High');
+    }
+
+    if (searchQuery) {
+        filteredTasks = filteredTasks.filter(t => 
+            (t.title || '').toLowerCase().includes(searchQuery) ||
+            (t.original_context || '').toLowerCase().includes(searchQuery)
+        );
     }
 
     if (filteredTasks.length === 0) {
@@ -777,8 +793,13 @@ function switchTab(tab) {
     calendarCont.classList.add('hidden');
     bottomBar.classList.add('hidden');
 
+    const addTaskBtn = document.getElementById('btn-add-task');
+    
     if (tab === 'add-task') {
         landingCont.classList.remove('hidden');
+        if (addTaskBtn) {
+            addTaskBtn.className = "flex items-center gap-2 px-4 py-2.5 bg-[#1A73E8] hover:bg-[#1557B0] rounded-xl text-xs font-bold text-white transition cursor-pointer mb-5 w-full justify-center shadow-md border border-[#1A73E8] focus:outline-none select-none";
+        }
         if (timelineBtn && calendarBtn) {
             timelineBtn.className = "px-4 py-2 hover:bg-gray-50 text-gray-600 text-xs font-semibold rounded-lg cursor-pointer transition focus:outline-none";
             calendarBtn.className = "px-4 py-2 hover:bg-gray-50 text-gray-600 text-xs font-semibold rounded-lg cursor-pointer transition focus:outline-none";
@@ -791,6 +812,9 @@ function switchTab(tab) {
         filtersCont.classList.remove('hidden');
         calendarCont.classList.remove('hidden');
         bottomBar.classList.remove('hidden');
+        if (addTaskBtn) {
+            addTaskBtn.className = "flex items-center gap-2 px-4 py-2.5 bg-[#E8F0FE] hover:bg-[#D2E3FC] rounded-xl text-xs font-bold text-[#1A73E8] transition cursor-pointer mb-5 w-full justify-center shadow-sm border border-[#ADCCF9] focus:outline-none select-none";
+        }
         if (timelineBtn && calendarBtn) {
             timelineBtn.className = "px-4 py-2 hover:bg-gray-50 text-gray-600 text-xs font-semibold rounded-lg cursor-pointer transition focus:outline-none";
             calendarBtn.className = "px-4 py-2 bg-white text-gray-900 text-xs font-bold rounded-lg shadow-sm cursor-pointer transition focus:outline-none";
@@ -802,6 +826,9 @@ function switchTab(tab) {
         filtersCont.classList.remove('hidden');
         timelineCont.classList.remove('hidden');
         bottomBar.classList.remove('hidden');
+        if (addTaskBtn) {
+            addTaskBtn.className = "flex items-center gap-2 px-4 py-2.5 bg-[#E8F0FE] hover:bg-[#D2E3FC] rounded-xl text-xs font-bold text-[#1A73E8] transition cursor-pointer mb-5 w-full justify-center shadow-sm border border-[#ADCCF9] focus:outline-none select-none";
+        }
         if (timelineBtn && calendarBtn) {
             timelineBtn.className = "px-4 py-2 bg-white text-gray-900 text-xs font-bold rounded-lg shadow-sm cursor-pointer transition focus:outline-none";
             calendarBtn.className = "px-4 py-2 hover:bg-gray-50 text-gray-600 text-xs font-semibold rounded-lg cursor-pointer transition focus:outline-none";
